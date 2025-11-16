@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Appointments - HealSync</title>
+<link rel="icon" href="assets/image.png" type="image/png">
+<style>
+  /* Navbar */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1877F2;
+    padding: 10px 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .nav-logo .logo-large {
+    width: 120px;
+    height: 120px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 15px;
+  }
+  .nav-links a {
+    background: white;
+    color: #1877F2;
+    padding: 12px 20px;
+    border-radius: 24px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.05rem;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .nav-links a:hover {
+    background: #d9eaff;
+    transform: scale(1.05);
+  }
+
+  /* Container */
+  .appointments-container {
+    padding: 40px 10%;
+    background-color: #f4f9ff;
+  }
+
+  /* Calendar */
+  .calendar {
+    background: white;
+    padding: 20px;
+    margin-bottom: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .calendar table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+  }
+  .calendar th {
+    padding: 8px;
+    background: #1877F2;
+    color: white;
+  }
+  .calendar td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .calendar td:hover {
+    background: #f0f8ff;
+  }
+  .calendar .upcoming {
+    background-color: #fff3cd;
+  }
+  .calendar .done {
+    background-color: #d4edda;
+  }
+  .calendar .missed {
+    background-color: #f8d7da;
+  }
+
+  /* Popup */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 99;
+    display: none;
+  }
+  .popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    z-index: 100;
+    display: none;
+    text-align: center;
+    width: 320px;
+  }
+  .popup h3 {
+    color: #1877F2;
+    margin-bottom: 10px;
+  }
+  .popup p {
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+  }
+  .popup button {
+    margin-top: 10px;
+    padding: 8px 16px;
+    background: #1877F2;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* Legend */
+  .legend {
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+  .legend span {
+    display: inline-block;
+    padding: 3px 8px;
+    margin-right: 8px;
+    border-radius: 4px;
+  }
+  .legend .done { background: #d4edda; }
+  .legend .upcoming { background: #fff3cd; }
+  .legend .missed { background: #f8d7da; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <img src="assets/logo.png" alt="HealSync Logo" class="logo-large" />
+  </div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="book.html">Appointment</a>
+    <a href="emergency.html">Emergency</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="appointments.html">My Appointments</a>
+  </div>
+</nav>
+
+<!-- Appointments Section -->
+<section class="appointments-container">
+  <h2>📅 Your Appointments Calendar</h2>
+
+  <!-- Calendar -->
+  <div class="calendar">
+    <table id="calendarTable"></table>
+    <div class="legend">
+      <strong>Legend:</strong>
+      <span class="done">Done</span>
+      <span class="upcoming">Upcoming</span>
+      <span class="missed">Missed</span>
+    </div>
+  </div>
+</section>
+
+<!-- Overlay and Popup -->
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+<div class="popup" id="apptPopup">
+  <h3>Appointment Details</h3>
+  <p id="apptDoctor"></p>
+  <p id="apptProblem"></p>
+  <p id="apptTime"></p>
+  <p id="apptLocation"></p>
+  <div id="qrSection" style="display:none;">
+    <img src="assets/qr.png" alt="QR Code" style="width:150px;margin-top:10px;">
+    <p>Show this QR at the hospital reception for faster check-in.</p>
+  </div>
+  <button onclick="closePopup()">Close</button>
+</div>
+
+<!-- JavaScript -->
+<script>
+const appointments = [
+  {
+    date: "2025-08-05",
+    status: "upcoming",
+    doctor: "Dr. A. Sharma",
+    specialization: "Cardiologist",
+    problem: "Chest Pain & Breathlessness",
+    time: "11:00 AM",
+    location: "AIIMS, South Delhi"
+  },
+  {
+    date: "2025-08-01",
+    status: "done",
+    doctor: "Dr. R. Mehta",
+    specialization: "Orthopedics",
+    problem: "Knee Injury",
+    time: "3:00 PM",
+    location: "Max Saket"
+  },
+  {
+    date: "2025-08-03",
+    status: "missed",
+    doctor: "Dr. P. Singh",
+    specialization: "Dermatologist",
+    problem: "Skin Allergy",
+    time: "2:00 PM",
+    location: "Fortis Hospital"
+  }
+];
+
+function generateCalendar(year, month) {
+  const table = document.getElementById("calendarTable");
+  table.innerHTML = "";
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const startDay = new Date(year, month, 1).getDay();
+
+  // Header Row
+  let header = "<tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>";
+  table.innerHTML += header;
+
+  let date = 1;
+  for (let i = 0; i < 6; i++) {
+    let row = "<tr>";
+    for (let j = 0; j < 7; j++) {
+      if (i === 0 && j < startDay) {
+        row += "<td></td>";
+      } else if (date > daysInMonth) {
+        break;
+      } else {
+        let dateStr = `${year}-${String(month+1).padStart(2,"0")}-${String(date).padStart(2,"0")}`;
+        let appt = appointments.find(a => a.date === dateStr);
+        if (appt) {
+          row += `<td class="${appt.status}" onclick="showAppointmentDetails('${dateStr}')">${date}</td>`;
+        } else {
+          row += `<td>${date}</td>`;
+        }
+        date++;
+      }
+    }
+    row += "</tr>";
+    table.innerHTML += row;
+  }
+}
+
+function showAppointmentDetails(date) {
+  const appt = appointments.find(a => a.date === date);
+  if (appt) {
+    document.getElementById("apptDoctor").textContent = `${appt.doctor} – ${appt.specialization}`;
+    document.getElementById("apptProblem").textContent = `Regarding: ${appt.problem}`;
+    document.getElementById("apptTime").textContent = `Time: ${appt.time}`;
+    document.getElementById("apptLocation").textContent = `Location: ${appt.location}`;
+    document.getElementById("qrSection").style.display = appt.status === "upcoming" ? "block" : "none";
+    document.getElementById("overlay").style.display = "block";
+    document.getElementById("apptPopup").style.display = "block";
+  }
+}
+
+function closePopup() {
+  document.getElementById("overlay").style.display = "none";
+  document.getElementById("apptPopup").style.display = "none";
+}
+
+// Generate August 2025 Calendar
+generateCalendar(2025, 7);
+</script>
+
+</body>
+</html>

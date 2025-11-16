@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - HealSync</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="assets\image.png" type="image/png">
+
+  <style>
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1877F2;
+      padding: 10px 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .nav-logo .logo-large {
+      width: 120px;
+      height: 120px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-links a {
+      background: white;
+      color: #1877F2;
+      padding: 12px 20px;
+      border-radius: 24px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.05rem;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      background: #d9eaff;
+      transform: scale(1.05);
+    }
+
+    /* Dashboard Section */
+    .dashboard-section {
+      background: #f4f9ff;
+      padding: 40px 10%;
+    }
+
+    .profile-card {
+      background: white;
+      display: flex;
+      justify-content: space-between;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .profile-info ul {
+      list-style: none;
+      padding: 0;
+      line-height: 1.8;
+    }
+
+    .profile-info h2 {
+      color: #1877F2;
+      margin-bottom: 12px;
+    }
+
+    .profile-image img {
+      width: 180px;
+      height: 180px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 3px solid #1877F2;
+    }
+
+    .tabs-section {
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+    }
+
+    .tab-button {
+      border: 2px solid #1877F2;
+      background: white;
+      padding: 16px 30px;
+      font-weight: 600;
+      color: #1877F2;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+    }
+
+    .tab-button:hover {
+      background: #eaf3ff;
+      transform: translateY(-2px);
+    }
+
+    /* Popup Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      z-index: 99;
+    }
+
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      z-index: 100;
+      display: none;
+      max-width: 90%;
+      width: 400px;
+    }
+
+    .calendar {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+
+    .calendar-day {
+      width: 70px;
+      padding: 10px;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: white;
+    }
+
+    .calendar-day.completed {
+      background-color: green;
+    }
+
+    .calendar-day.incomplete {
+      background-color: red;
+    }
+
+    .calendar-day.notvisited {
+      background-color: goldenrod;
+    }
+
+    .popup button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #1877F2;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <img src="assets/logo.png" alt="HealSync Logo" class="logo-large" />
+    </div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="book.html">Appointment</a>
+      <a href="emergency.html">Emergency</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="appointments.html">My Appointments</a>
+    </div>
+  </nav>
+
+  <!-- Dashboard Section -->
+  <section class="dashboard-section">
+    <div class="profile-card">
+      <div class="profile-info">
+        <h2>👤 <strong>Patient Profile</strong></h2>
+        <ul>
+          <li><strong>Name:</strong> Harshita Gupta</li>
+          <li><strong>Gender:</strong> Female</li>
+          <li><strong>Age:</strong> 23</li>
+          <li><strong>Weight:</strong> 55 kg</li>
+          <li><strong>Last Checkup:</strong> 22 July 2025</li>
+          <li><strong>Chronic Issues:</strong> None</li>
+        </ul>
+      </div>
+      <div class="profile-image">
+        <img src="assets/images.jpeg" alt="Profile Picture">
+      </div>
+    </div>
+
+    <div class="tabs-section">
+      <div class="tab-button" onclick="openPopup('prescriptionPopup')">📄 Past Prescriptions</div>
+      <div class="tab-button" onclick="openPopup('billingPopup')">🧾 Billing History</div>
+      <div class="tab-button" onclick="openPopup('familyPopup')">👨‍👩‍👧 Family Appointments</div>
+    </div>
+  </section>
+
+  <!-- Overlays -->
+  <div class="overlay" id="overlay" onclick="closeAllPopups()"></div>
+
+  <!-- Prescription Popup -->
+  <div class="popup" id="prescriptionPopup">
+    <h3>📅 Prescription Calendar</h3>
+    <div class="calendar">
+      <div class="calendar-day completed" onclick="showPrescriptionDetails('21 July 2025')">21 Jul</div>
+      <div class="calendar-day incomplete" onclick="showPrescriptionDetails('18 July 2025')">18 Jul</div>
+      <div class="calendar-day notvisited" onclick="showPrescriptionDetails('10 July 2025')">10 Jul</div>
+    </div>
+    <div id="prescriptionDetails" style="margin-top: 15px;"></div>
+    <button onclick="closeAllPopups()">Close</button>
+  </div>
+
+  <!-- Billing Popup -->
+  <div class="popup" id="billingPopup">
+    <h3>🧾 Billing History</h3>
+    <ul>
+      <li>Fortis Hospital – ₹1500 – 21 July 2025</li>
+      <li>Max Healthcare – ₹800 – 18 July 2025</li>
+      <li>Lab Test (Blood Panel) – ₹600 – 16 July 2025</li>
+    </ul>
+    <button onclick="closeAllPopups()">Close</button>
+  </div>
+
+  <!-- Family Appointments Popup -->
+  <div class="popup" id="familyPopup">
+    <h3>👨‍👩‍👧 Family Appointments</h3>
+    <ul>
+      <li>Father – 22 July 2025 – AIIMS</li>
+      <li>Mother – 20 July 2025 – Fortis</li>
+      <li>Brother – 18 July 2025 – Max Healthcare</li>
+    </ul>
+    <button onclick="closeAllPopups()">Close</button>
+  </div>
+
+  <!-- JS for Popups and Prescriptions -->
+  <script>
+    function openPopup(id) {
+      document.getElementById('overlay').style.display = 'block';
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function closeAllPopups() {
+      document.getElementById('overlay').style.display = 'none';
+      document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
+    }
+
+    function showPrescriptionDetails(date) {
+      const details = {
+        "21 July 2025": `
+          <strong>Date:</strong> 21 July 2025<br>
+          <strong>Hospital:</strong> Fortis Hospital<br>
+          <strong>Doctor:</strong> Dr. Mehta (General Physician)<br>
+          <strong>Disease:</strong> Viral Fever<br>
+          <strong>Check-in Time:</strong> 10:30 AM<br>
+          <strong>Status:</strong> ✅ Completed
+        `,
+        "18 July 2025": `
+          <strong>Date:</strong> 18 July 2025<br>
+          <strong>Hospital:</strong> Max Healthcare<br>
+          <strong>Doctor:</strong> Dr. Singh (Gastroenterologist)<br>
+          <strong>Disease:</strong> Acidity & Nausea<br>
+          <strong>Check-in Time:</strong> 12:15 PM<br>
+          <strong>Status:</strong> ❌ Incomplete
+        `,
+        "10 July 2025": `
+          <strong>Date:</strong> 10 July 2025<br>
+          <strong>Hospital:</strong> AIIMS Delhi<br>
+          <strong>Doctor:</strong> Dr. Rao (Neurologist)<br>
+          <strong>Disease:</strong> Headache & Dizziness<br>
+          <strong>Check-in Time:</strong> --<br>
+          <strong>Status:</strong> ⚠️ Not Visited
+        `
+      };
+      document.getElementById("prescriptionDetails").innerHTML = details[date] || "No data for selected date.";
+    }
+  </script>
+</body>
+</html>
